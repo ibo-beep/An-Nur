@@ -6,6 +6,25 @@ const links = [
   { to: '/calendar', label: 'Kalender' },
   { to: '/laylatulqadr', label: 'Laylatul Qadr' }
 ]
+
+// Gemeinsame Angaben für Suchmaschinen und Link-Vorschauen (WhatsApp, Google)
+const SITE = 'https://www.annur-duas.com'
+const route = useRoute()
+const pageUrl = computed(() => SITE + (route.path === '/' ? '/' : route.path))
+
+useHead({
+  link: [{ rel: 'canonical', href: pageUrl }]
+})
+useSeoMeta({
+  ogSiteName: 'An-Nur',
+  ogLocale: 'de_DE',
+  ogUrl: pageUrl,
+  ogImage: `${SITE}/og-image.png`,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: 'An-Nur: Duas lesen und mitbeten',
+  twitterCard: 'summary_large_image'
+})
 </script>
 
 <template>
