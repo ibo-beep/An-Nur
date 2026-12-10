@@ -92,7 +92,7 @@ const sizeStep = ref(0)
 const changeSize = (d: number) => { sizeStep.value = Math.max(-2, Math.min(4, sizeStep.value + d)) }
 const styleFor = (key: Lang) => {
   const ar = key === 'العربية'
-  return { fontSize: `${(ar ? 30 : 19) + sizeStep.value * (ar ? 3 : 2)}px` }
+  return { fontSize: `${(ar ? 32 : 19) + sizeStep.value * (ar ? 3 : 2)}px` }
 }
 const htmlLang = (key: Lang) => (key === 'العربية' ? 'ar' : key === 'Deutsch' ? 'de' : 'en')
 
@@ -181,7 +181,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
         v-for="(line, index) in linesByLang[lang.key]"
         :key="lang.key + index"
         class="dua-line border-b border-line py-4 text-center"
-        :class="lang.key === 'العربية' ? 'font-arabic leading-[1.9]' : 'leading-relaxed'"
+        :class="lang.key === 'العربية' ? 'font-naskh leading-[2.1]' : 'leading-relaxed'"
         :style="styleFor(lang.key)"
         :dir="lang.key === 'العربية' ? 'rtl' : 'ltr'"
       >
