@@ -24,7 +24,9 @@ export default {
       fontFamily: {
         head: ['Marcellus', 'Georgia', 'serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
-        arabic: ['Amiri', 'Geeza Pro', 'Noto Naskh Arabic', 'serif']
+        // Amiri für Logo und Überschriften, Noto Naskh für den Lesetext der Duas
+        arabic: ['Amiri', 'Geeza Pro', 'Noto Naskh Arabic', 'serif'],
+        naskh: ['Noto Naskh Arabic', 'Geeza Pro', 'Amiri', 'serif']
       }
     }
   }

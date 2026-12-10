@@ -1,7 +1,27 @@
 <script setup lang="ts">
 import type { DuaEntry } from '~/utils/duaIndex'
 
-useHead({ title: 'An-Nur – Duas auf Arabisch, Deutsch und in Umschrift', titleTemplate: null })
+useHead({
+  title: 'An-Nur – Duas auf Arabisch, Deutsch und in Umschrift',
+  titleTemplate: null,
+  script: [{
+    type: 'application/ld+json',
+    innerHTML: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'An-Nur',
+      alternateName: 'النور',
+      url: 'https://www.annur-duas.com/',
+      inLanguage: 'de',
+      description: 'Duas, Ziyarat und Suren auf Arabisch, Deutsch, Englisch und in Umschrift, zum Lesen und Mitbeten.'
+    })
+  }]
+})
+useSeoMeta({
+  description: 'Dua Kumail, Dua Tawassul, Ziyarat Ashura und viele weitere Bittgebete auf Arabisch, Deutsch, Englisch und in Umschrift. Kostenlos und ohne Anmeldung.',
+  ogTitle: 'An-Nur – Duas lesen und mitbeten',
+  ogDescription: 'Duas, Ziyarat und Suren auf Arabisch, Deutsch, Englisch und in Umschrift.'
+})
 
 const router = useRouter()
 const searchQuery = ref('')

@@ -49,11 +49,21 @@ const entry = computed(() => duaIndex.find(d => d.id === slug.value))
 const title = computed(() => entry.value?.name ?? activeDua.value?.name ?? 'Dua')
 const groupLabel = computed(() => entry.value?.group ?? 'Duas')
 
+const description = computed(() => {
+  const base = `${title.value} auf Arabisch, Deutsch, Englisch und in Umschrift lesen und mitbeten.`
+  const intro = entry.value?.intro
+  if (!intro) return base
+  const firstSentence = intro.split(/(?<=\.)\s/)[0] ?? ''
+  const text = `${firstSentence} ${base}`
+  return text.length > 160 ? base : text
+})
+
 useSeoMeta({
   title: () => `${title.value} – Arabisch, Deutsch & Umschrift`,
-  description: () => `${title.value} auf Arabisch, Deutsch, Englisch und in Umschrift lesen und mitbeten.`,
+  description: () => description.value,
   ogTitle: () => `${title.value} | An-Nur`,
-  ogDescription: () => `${title.value} auf Arabisch, Deutsch, Englisch und in Umschrift.`
+  ogDescription: () => description.value,
+  ogType: 'article'
 })
 
 type Lang = 'العربية' | 'Deutsch' | 'English' | 'Transliteration'
@@ -66,19 +76,53 @@ const languages: { key: Lang; label: string }[] = [
 const activeLang = ref<Lang>('العربية')
 const isArabic = computed(() => activeLang.value === 'العربية')
 
-// Teilt den Text in Zeilen
-const lines = computed<string[]>(() => {
-  const raw: string = activeDua.value?.data?.[activeLang.value] || ''
-  return raw.split('\n').filter((line: string) => line.trim() !== '')
+// Alle Sprachen werden gleich im HTML ausgeliefert (inaktive nur versteckt),
+// damit Suchmaschinen auch Deutsch, Englisch und die Umschrift finden.
+const linesByLang = computed<Record<Lang, string[]>>(() => {
+  const out = {} as Record<Lang, string[]>
+  for (const { key } of languages) {
+    const raw: string = activeDua.value?.data?.[key] || ''
+    out[key] = raw.split('\n').filter((line: string) => line.trim() !== '')
+  }
+  return out
 })
 
 // Schriftgröße (Stufe 0 = Standard)
 const sizeStep = ref(0)
 const changeSize = (d: number) => { sizeStep.value = Math.max(-2, Math.min(4, sizeStep.value + d)) }
-const textStyle = computed(() => {
-  const base = isArabic.value ? 30 : 19
-  const step = isArabic.value ? 3 : 2
-  return { fontSize: `${base + sizeStep.value * step}px` }
+const styleFor = (key: Lang) => {
+  const ar = key === 'العربية'
+  return { fontSize: `${(ar ? 32 : 19) + sizeStep.value * (ar ? 3 : 2)}px` }
+}
+const htmlLang = (key: Lang) => (key === 'العربية' ? 'ar' : key === 'Deutsch' ? 'de' : 'en')
+
+// Strukturierte Daten für Google
+const siteUrl = 'https://www.annur-duas.com'
+useHead({
+  script: [{
+    type: 'application/ld+json',
+    innerHTML: () => JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CreativeWork',
+          name: title.value,
+          ...(entry.value?.ar ? { alternateName: entry.value.ar } : {}),
+          description: entry.value?.intro ?? `${title.value} auf Arabisch, Deutsch, Englisch und in Umschrift.`,
+          inLanguage: ['ar', 'de', 'en'],
+          url: `${siteUrl}/${slug.value}`,
+          isPartOf: { '@type': 'WebSite', name: 'An-Nur', url: siteUrl }
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'An-Nur', item: siteUrl },
+            { '@type': 'ListItem', position: 2, name: title.value, item: `${siteUrl}/${slug.value}` }
+          ]
+        }
+      ]
+    })
+  }]
 })
 
 const showScrollButton = ref(false)
@@ -94,6 +138,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
     <span class="text-xs font-semibold uppercase tracking-wider text-mute">{{ groupLabel }}</span>
     <span v-if="entry?.ar" class="font-arabic text-[26px] text-gold" lang="ar" dir="rtl">{{ entry.ar }}</span>
     <h1 class="font-head text-3xl leading-tight md:text-4xl">{{ title }}</h1>
+    <p v-if="entry?.intro" class="max-w-[65ch] text-[15px] leading-relaxed text-mute">{{ entry.intro }}</p>
 
     <!-- Werkzeugleiste bleibt beim Scrollen oben -->
     <div class="sticky top-[60px] md:top-[62px] z-30 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line bg-surf p-1.5">
@@ -120,18 +165,25 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
       </div>
     </div>
 
-    <div role="tabpanel" class="mt-2 flex flex-col">
-      <p v-if="lines.length === 0" class="py-10 text-center text-mute">
+    <div
+      v-for="lang in languages"
+      v-show="activeLang === lang.key"
+      :key="lang.key"
+      role="tabpanel"
+      :aria-label="lang.key"
+      :lang="htmlLang(lang.key)"
+      class="mt-2 flex flex-col"
+    >
+      <p v-if="linesByLang[lang.key].length === 0" class="py-10 text-center text-mute">
         Für diesen Text gibt es diese Sprache noch nicht.
       </p>
       <p
-        v-for="(line, index) in lines"
-        :key="activeLang + index"
+        v-for="(line, index) in linesByLang[lang.key]"
+        :key="lang.key + index"
         class="dua-line border-b border-line py-4 text-center"
-        :class="isArabic ? 'font-arabic leading-[1.9]' : 'leading-relaxed'"
-        :style="textStyle"
-        :dir="isArabic ? 'rtl' : 'ltr'"
-        :lang="isArabic ? 'ar' : activeLang === 'Deutsch' ? 'de' : 'en'"
+        :class="lang.key === 'العربية' ? 'font-naskh leading-[2.1]' : 'leading-relaxed'"
+        :style="styleFor(lang.key)"
+        :dir="lang.key === 'العربية' ? 'rtl' : 'ltr'"
       >
         {{ line }}
       </p>
