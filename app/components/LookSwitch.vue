@@ -2,19 +2,20 @@
 import { Sun, Moon, SunMoon } from 'lucide-vue-next'
 
 const colorMode = useColorMode()
+const { t } = useI18n()
 
-const options = [
-  { value: 'light', label: 'Tag', title: 'Tag-Design (Lapis & Gold)', icon: Sun },
-  { value: 'dark', label: 'Nacht', title: 'Nacht-Design (Nacht & Licht)', icon: Moon },
-  { value: 'system', label: 'Auto', title: 'Wie mein Gerät', icon: SunMoon }
-] as const
+const options = computed(() => [
+  { value: 'light', label: t('look.light'), title: t('look.lightTitle'), icon: Sun },
+  { value: 'dark', label: t('look.dark'), title: t('look.darkTitle'), icon: Moon },
+  { value: 'system', label: t('look.system'), title: t('look.systemTitle'), icon: SunMoon }
+])
 </script>
 
 <template>
   <ClientOnly>
     <div
       role="radiogroup"
-      aria-label="Design"
+      :aria-label="t('look.group')"
       class="inline-flex items-center gap-0.5 rounded-full border border-line bg-surf p-[3px]"
     >
       <button
@@ -30,11 +31,11 @@ const options = [
         @click="colorMode.preference = o.value"
       >
         <component :is="o.icon" class="h-4 w-4" aria-hidden="true" />
-        <span class="hidden sm:inline">{{ o.label }}</span>
+        <span class="hidden lg:inline">{{ o.label }}</span>
       </button>
     </div>
     <template #fallback>
-      <div class="h-[34px] w-[108px] sm:w-[196px] rounded-full border border-line bg-surf" aria-hidden="true" />
+      <div class="h-[34px] w-[108px] lg:w-[196px] rounded-full border border-line bg-surf" aria-hidden="true" />
     </template>
   </ClientOnly>
 </template>

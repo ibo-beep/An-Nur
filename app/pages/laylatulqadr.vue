@@ -1,9 +1,9 @@
 <template>
   <section class="mx-auto max-w-6xl px-4 pt-10 pb-16">
     <div class="mb-8 flex flex-col gap-2">
-      <span class="font-arabic text-[26px] text-gold" lang="ar" dir="rtl">ليلة القدر</span>
-      <h1 class="font-head text-3xl md:text-4xl">Laylatul Qadr</h1>
-      <p class="max-w-[60ch] text-mute">Die Texte für die drei Nächte der Bestimmung, in der Reihenfolge zum Lesen.</p>
+      <span v-if="locale !== 'ar'" class="font-arabic text-[26px] text-gold" lang="ar" dir="rtl">ليلة القدر</span>
+      <h1 class="font-head text-3xl md:text-4xl">{{ t('lq.heading') }}</h1>
+      <p class="max-w-[60ch] text-mute">{{ t('lq.sub') }}</p>
     </div>
 
     <div class="grid gap-6 md:grid-cols-3">
@@ -13,16 +13,16 @@
         class="rounded-xl border border-line bg-surf p-4"
       >
         <h2 class="mb-2 flex items-center gap-2 border-b border-line pb-3 font-head text-xl">
-          <Khatam class="h-3.5 w-3.5 text-gold" />{{ category.name }}
+          <Khatam class="h-3.5 w-3.5 text-gold" />{{ t('lq.night', { n: catIndex + 1 }) }}
         </h2>
         <ol class="flex flex-col">
           <li v-for="(item, itemIndex) in category.links" :key="itemIndex">
             <NuxtLink
-              :to="item.url"
+              :to="localePath(item.url)"
               class="flex items-baseline gap-3 rounded border-b border-line/60 px-1.5 py-2.5 text-[14.5px] transition-colors last:border-0 hover:bg-cur"
             >
-              <span class="w-5 shrink-0 text-right text-xs tabular-nums text-gold">{{ itemIndex + 1 }}</span>
-              <span>{{ item.title }}</span>
+              <span class="w-5 shrink-0 text-end text-xs tabular-nums text-gold">{{ itemIndex + 1 }}</span>
+              <span>{{ titleFor(item) }}</span>
             </NuxtLink>
           </li>
         </ol>
@@ -32,7 +32,16 @@
 </template>
 
 <script setup>
-useHead({ title: 'Laylatul Qadr – Duas für die drei Nächte' })
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
+useHead({ title: () => t('lq.seoTitle') })
+
+// Name in der aktuellen Sprache aus dem Verzeichnis, sonst der Titel unten
+const titleFor = (item) => {
+  if (locale.value === 'de') return item.title
+  const entry = duaIndex.find(d => `/${d.id}` === item.url)
+  return entry ? duaName(entry, locale.value) : item.title
+}
 
 const duaCategories = [
   {

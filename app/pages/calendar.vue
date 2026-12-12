@@ -1,8 +1,19 @@
 <script setup>
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { shiiaEvents } from '~/utils/shiiaEvents'
+import { eventsAr, eventsEn } from '~/utils/eventsI18n'
 
-useHead({ title: 'Islamischer Kalender' })
+const { t, tm, rt, locale } = useI18n()
+useHead({ title: () => t('calendar.seoTitle') })
+
+// Ereignis in der aktuellen Sprache (Deutsch aus shiiaEvents.ts)
+const eventFor = (key) => {
+  if (locale.value === 'ar') return eventsAr[key] || shiiaEvents[key] || null
+  if (locale.value === 'en') return eventsEn[key] || shiiaEvents[key] || null
+  return shiiaEvents[key] || null
+}
+const monthName = (h) => hijriMonthName(h.month, locale.value)
+const dayDot = computed(() => (locale.value === 'de' ? '.' : ''))
 
 const currentDate = ref(new Date())
 const selectedDay = ref(null)
@@ -11,7 +22,7 @@ const selectedDay = ref(null)
 // Je nach Mondsichtung kann ein Tag Abweichung vorkommen.
 const hijriOffset = ref(0)
 
-const weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+const weekdays = computed(() => tm('calendar.weekdays').map(w => rt(w)))
 
 const daysInMonth = computed(() => {
   const year = currentDate.value.getFullYear()
@@ -26,7 +37,7 @@ const daysInMonth = computed(() => {
   for (let d = 1; d <= daysCount; d++) {
     const date = new Date(year, month, d)
     const hijri = toHijri(date, hijriOffset.value)
-    const eventTitle = shiiaEvents[`${hijri.day}-${hijri.month}`] || null
+    const eventTitle = eventFor(`${hijri.day}-${hijri.month}`)
     res.push({
       key: `d${d}`,
       day: d,
@@ -46,9 +57,9 @@ const hijriRange = computed(() => {
   const first = realDays.value[0]?.hijri
   const last = realDays.value[realDays.value.length - 1]?.hijri
   if (!first || !last) return ''
-  if (first.month === last.month) return `${first.monthName} ${first.year}`
+  if (first.month === last.month) return `${monthName(first)} ${first.year}`
   const y = first.year === last.year ? '' : ` ${first.year}`
-  return `${first.monthName}${y} – ${last.monthName} ${last.year}`
+  return `${monthName(first)}${y} – ${monthName(last)} ${last.year}`
 })
 
 const currentMonthEvents = computed(() =>
@@ -57,8 +68,8 @@ const currentMonthEvents = computed(() =>
     .map(d => ({
       key: d.key,
       title: d.events[0],
-      gregDate: `${d.day}. ${currentDate.value.toLocaleString('de-DE', { month: 'long' })}`,
-      hijriDate: `${d.hijri.day}. ${d.hijri.monthName}`
+      gregDate: `${d.day}${dayDot.value} ${formatMonthYear(new Date(currentDate.value.getFullYear(), currentDate.value.getMonth(), 1), locale.value).split(' ')[0]}`,
+      hijriDate: `${d.hijri.day}${dayDot.value} ${monthName(d.hijri)}`
     }))
 )
 
@@ -67,7 +78,7 @@ const prevMonth = () => { currentDate.value = new Date(currentDate.value.getFull
 const goToToday = () => { currentDate.value = new Date() }
 
 const monthDisplayName = computed(() =>
-  currentDate.value.toLocaleString('de-DE', { month: 'long', year: 'numeric' })
+  formatMonthYear(currentDate.value, locale.value)
 )
 </script>
 
@@ -80,20 +91,20 @@ const monthDisplayName = computed(() =>
             <h1 class="font-head text-3xl md:text-4xl">{{ monthDisplayName }}</h1>
             <div class="mt-2 flex flex-wrap items-center gap-3">
               <p class="text-xs font-semibold uppercase tracking-widest text-gold md:text-sm">{{ hijriRange }}</p>
-              <div class="flex items-center gap-1.5 rounded-lg border border-line bg-surf px-2 py-0.5 text-[11px] font-semibold text-mute" title="Falls der Hijri-Tag nach eurer Mondsichtung abweicht">
-                <span>Hijri-Korrektur</span>
-                <button type="button" class="px-1 text-sm hover:text-ink" aria-label="Einen Tag zurück" @click="hijriOffset--">−</button>
-                <span class="min-w-[20px] text-center tabular-nums text-ink">{{ hijriOffset > 0 ? '+' : '' }}{{ hijriOffset }}</span>
-                <button type="button" class="px-1 text-sm hover:text-ink" aria-label="Einen Tag vor" @click="hijriOffset++">+</button>
+              <div class="flex items-center gap-1.5 rounded-lg border border-line bg-surf px-2 py-0.5 text-[11px] font-semibold text-mute" :title="t('calendar.correctionHint')">
+                <span>{{ t('calendar.correction') }}</span>
+                <button type="button" class="px-1 text-sm hover:text-ink" :aria-label="t('calendar.dayBack')" @click="hijriOffset--">−</button>
+                <span class="min-w-[20px] text-center tabular-nums text-ink" dir="ltr">{{ hijriOffset > 0 ? '+' : '' }}{{ hijriOffset }}</span>
+                <button type="button" class="px-1 text-sm hover:text-ink" :aria-label="t('calendar.dayForward')" @click="hijriOffset++">+</button>
               </div>
             </div>
           </div>
 
           <div class="flex items-center gap-2 self-end sm:self-auto">
-            <button type="button" class="rounded-full border border-line px-4 py-2 text-sm font-medium transition-colors hover:border-gold" @click="goToToday">Heute</button>
+            <button type="button" class="rounded-full border border-line px-4 py-2 text-sm font-medium transition-colors hover:border-gold" @click="goToToday">{{ t('calendar.today') }}</button>
             <div class="flex overflow-hidden rounded-full border border-line bg-surf">
-              <button type="button" class="px-3 py-2 hover:bg-cur" aria-label="Vorheriger Monat" @click="prevMonth"><ChevronLeft class="h-4 w-4" /></button>
-              <button type="button" class="px-3 py-2 hover:bg-cur" aria-label="Nächster Monat" @click="nextMonth"><ChevronRight class="h-4 w-4" /></button>
+              <button type="button" class="px-3 py-2 hover:bg-cur" :aria-label="t('calendar.prevMonth')" @click="prevMonth"><ChevronLeft class="h-4 w-4 rtl:rotate-180" /></button>
+              <button type="button" class="px-3 py-2 hover:bg-cur" :aria-label="t('calendar.nextMonth')" @click="nextMonth"><ChevronRight class="h-4 w-4 rtl:rotate-180" /></button>
             </div>
           </div>
         </header>
@@ -111,7 +122,7 @@ const monthDisplayName = computed(() =>
                 item.isToday ? 'border-gold bg-gold-soft' : 'border-line bg-surf hover:border-gold',
                 selectedDay === item.key ? 'ring-2 ring-gold' : ''
               ]"
-              :aria-label="`${item.day}. – ${item.hijri.day}. ${item.hijri.monthName}${item.events.length ? ': ' + item.events[0] : ''}`"
+              :aria-label="`${item.day} – ${item.hijri.day} ${monthName(item.hijri)}${item.events.length ? ': ' + item.events[0] : ''}`"
               @click="selectedDay = item.key"
             >
               <span class="text-sm font-semibold md:text-lg" :class="item.isToday ? 'text-ink' : ''">{{ item.day }}</span>
@@ -124,9 +135,9 @@ const monthDisplayName = computed(() =>
       </div>
 
       <aside class="h-fit rounded-xl border border-line bg-surf p-5 md:p-6">
-        <h2 class="mb-5 font-head text-xl">Besondere Tage</h2>
+        <h2 class="mb-5 font-head text-xl">{{ t('calendar.special') }}</h2>
         <div v-if="currentMonthEvents.length === 0" class="rounded-lg border border-dashed border-line p-6 text-center text-sm text-mute">
-          In diesem Monat gibt es keine besonderen Tage.
+          {{ t('calendar.none') }}
         </div>
         <ul v-else class="flex flex-col gap-3">
           <li
@@ -144,8 +155,8 @@ const monthDisplayName = computed(() =>
 
     <template #fallback>
       <div class="mx-auto max-w-6xl px-4 pt-10 pb-16">
-        <h1 class="font-head text-3xl md:text-4xl">Kalender</h1>
-        <p class="mt-2 text-mute">Kalender wird geladen …</p>
+        <h1 class="font-head text-3xl md:text-4xl">{{ t('calendar.heading') }}</h1>
+        <p class="mt-2 text-mute">{{ t('calendar.loading') }}</p>
       </div>
     </template>
   </ClientOnly>

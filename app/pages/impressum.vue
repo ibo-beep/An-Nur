@@ -1,5 +1,6 @@
 <template>
-  <div class="legal">
+  <div class="legal" lang="de" dir="ltr">
+    <p v-if="locale !== 'de'" class="rounded-lg border border-line bg-surf px-3 py-2 text-sm text-mute" :lang="locale" :dir="locale === 'ar' ? 'rtl' : 'ltr'">{{ t('legal.onlyGerman') }}</p>
     <h1>Impressum</h1> 
 <p>Angaben gemäß § 5 DDG</p> 
 <p>ibrahim Hojeij<br> 
@@ -22,5 +23,6 @@ E-Mail: <a>ibrahim.hojeij@myyahoo.com</a></p>
 </template>
 
 <script setup>
-useHead({ title: 'Impressum' })
+const { t, locale } = useI18n()
+useHead({ title: () => t('footer.imprint') })
 </script>
