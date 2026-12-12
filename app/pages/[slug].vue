@@ -43,51 +43,54 @@ const allDuas: Record<string, any> = {
 }
 
 const slug = computed(() => String(route.params.slug))
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
+const isAr = computed(() => locale.value === 'ar')
 
 // Unbekannte Adresse: echte 404-Seite statt eines falschen Duas
 if (!allDuas[slug.value]) {
-  throw createError({ statusCode: 404, statusMessage: 'Dua nicht gefunden', fatal: true })
+  throw createError({ statusCode: 404, statusMessage: t('dua.notFound'), fatal: true })
 }
 watch(slug, (s) => {
-  if (!allDuas[s]) showError({ statusCode: 404, statusMessage: 'Dua nicht gefunden' })
+  if (!allDuas[s]) showError({ statusCode: 404, statusMessage: t('dua.notFound') })
 })
 
 const activeDua = computed(() => allDuas[slug.value])
 const entry = computed(() => duaIndex.find(d => d.id === slug.value))
-const title = computed(() => entry.value?.name ?? activeDua.value?.name ?? 'Dua')
-const groupLabel = computed(() => entry.value?.group ?? 'Duas')
+const title = computed(() => (entry.value ? duaName(entry.value, locale.value) : activeDua.value?.name ?? 'Dua'))
+const intro = computed(() => (entry.value ? duaIntro(entry.value, locale.value) : undefined))
+const groupLabel = computed(() => t(`groups.${entry.value?.group ?? 'Duas'}`))
 
 const description = computed(() => {
-  const base = `${title.value} auf Arabisch, Deutsch, Englisch und in Umschrift lesen und mitbeten.`
-  const intro = entry.value?.intro
-  if (!intro) return base
-  const firstSentence = intro.split(/(?<=\.)\s/)[0] ?? ''
+  const base = t('dua.seoDescription', { name: title.value })
+  if (!intro.value) return base
+  const firstSentence = intro.value.split(/(?<=[.。])\s/)[0] ?? ''
   const text = `${firstSentence} ${base}`
   return text.length > 160 ? base : text
 })
 
 useSeoMeta({
-  title: () => `${title.value} – Arabisch, Deutsch & Umschrift`,
+  title: () => t('dua.seoTitle', { name: title.value }),
   description: () => description.value,
-  ogTitle: () => `${title.value} | An-Nur`,
+  ogTitle: () => `${title.value} | ${isAr.value ? 'النور' : 'An-Nur'}`,
   ogDescription: () => description.value,
   ogType: 'article'
 })
 
 type Lang = 'العربية' | 'Deutsch' | 'English' | 'Transliteration'
-const languages: { key: Lang; label: string }[] = [
-  { key: 'العربية', label: 'عربي' },
-  { key: 'Deutsch', label: 'Deutsch' },
-  { key: 'English', label: 'English' },
-  { key: 'Transliteration', label: 'Umschrift' }
-]
+const languages = computed<{ key: Lang; label: string }[]>(() => [
+  { key: 'العربية', label: t('dua.tabArabic') },
+  { key: 'Deutsch', label: t('dua.tabGerman') },
+  { key: 'English', label: t('dua.tabEnglish') },
+  { key: 'Transliteration', label: t('dua.tabTranslit') }
+])
 const activeLang = ref<Lang>('العربية')
 
 // Alle Sprachen werden gleich im HTML ausgeliefert (inaktive nur versteckt),
 // damit Suchmaschinen auch Deutsch, Englisch und die Umschrift finden.
 const linesByLang = computed<Record<Lang, string[]>>(() => {
   const out = {} as Record<Lang, string[]>
-  for (const { key } of languages) {
+  for (const { key } of languages.value) {
     const raw: string = activeDua.value?.data?.[key] || ''
     out[key] = raw.split('\n').filter((line: string) => line.trim() !== '')
   }
@@ -95,7 +98,7 @@ const linesByLang = computed<Record<Lang, string[]>>(() => {
 })
 
 // Nur Sprachen mit Text bekommen einen Tab (z. B. Texte, die es nur auf Arabisch gibt)
-const availableLanguages = computed(() => languages.filter(l => linesByLang.value[l.key].length > 0))
+const availableLanguages = computed(() => languages.value.filter(l => linesByLang.value[l.key].length > 0))
 watchEffect(() => {
   const keys = availableLanguages.value.map(l => l.key)
   if (keys.length && !keys.includes(activeLang.value)) activeLang.value = keys[0]!
@@ -103,8 +106,8 @@ watchEffect(() => {
 
 // Rajab-Texte führen zurück zur Rajab-Übersicht
 const backLink = computed(() => (entry.value?.group === 'Rajab'
-  ? { to: '/rajab', label: '‹ Alle Rajab-Amal' }
-  : { to: '/', label: '‹ Alle Texte' }))
+  ? { to: localePath('/rajab'), label: t('dua.backRajab') }
+  : { to: localePath('/'), label: t('dua.backAll') }))
 
 // Schriftgröße (Stufe 0 = Standard)
 const sizeStep = ref(0)
@@ -126,17 +129,17 @@ useHead({
         {
           '@type': 'CreativeWork',
           name: title.value,
-          ...(entry.value?.ar ? { alternateName: entry.value.ar } : {}),
-          description: entry.value?.intro ?? `${title.value} auf Arabisch, Deutsch, Englisch und in Umschrift.`,
+          ...(entry.value?.ar && !isAr.value ? { alternateName: entry.value.ar } : {}),
+          description: intro.value ?? description.value,
           inLanguage: ['ar', 'de', 'en'],
-          url: `${siteUrl}/${slug.value}`,
+          url: `${siteUrl}${localePath(`/${slug.value}`)}`,
           isPartOf: { '@type': 'WebSite', name: 'An-Nur', url: siteUrl }
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'An-Nur', item: siteUrl },
-            { '@type': 'ListItem', position: 2, name: title.value, item: `${siteUrl}/${slug.value}` }
+            { '@type': 'ListItem', position: 1, name: 'An-Nur', item: `${siteUrl}${localePath('/')}` },
+            { '@type': 'ListItem', position: 2, name: title.value, item: `${siteUrl}${localePath(`/${slug.value}`)}` }
           ]
         }
       ]
@@ -155,16 +158,18 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   <article class="mx-auto flex max-w-3xl flex-col gap-3 px-4 pt-8 pb-16">
     <NuxtLink :to="backLink.to" class="self-start text-sm font-semibold text-link hover:underline">{{ backLink.label }}</NuxtLink>
     <span class="text-xs font-semibold uppercase tracking-wider text-mute">{{ groupLabel }}</span>
-    <span v-if="entry?.ar" class="font-arabic text-[26px] text-gold" lang="ar" dir="rtl">{{ entry.ar }}</span>
+    <!-- Über dem Titel: in der arabischen Ansicht der lateinische Name, sonst der arabische -->
+    <span v-if="isAr" class="text-sm text-mute" lang="de" dir="ltr">{{ entry?.name }}</span>
+    <span v-else-if="entry?.ar" class="font-arabic text-[26px] text-gold" lang="ar" dir="rtl">{{ entry.ar }}</span>
     <h1 class="font-head text-3xl leading-tight md:text-4xl">{{ title }}</h1>
-    <p v-if="entry?.intro" class="max-w-[65ch] whitespace-pre-line text-[15px] leading-relaxed text-mute">{{ entry.intro }}</p>
+    <p v-if="intro" class="max-w-[65ch] whitespace-pre-line text-[15px] leading-relaxed text-mute">{{ intro }}</p>
     <p v-if="entry?.draft" class="max-w-[65ch] rounded-lg border border-line bg-surf px-3 py-2 text-[13px] leading-snug text-mute">
-      Den arabischen Text haben wir aus einer gedruckten Sammlung übernommen. Übersetzung und Umschrift sind ein Entwurf von An-Nur und werden noch geprüft.
+      {{ t('dua.draftNote') }}
     </p>
 
     <!-- Werkzeugleiste bleibt beim Scrollen oben -->
     <div class="sticky top-[60px] md:top-[62px] z-30 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line bg-surf p-1.5">
-      <div role="tablist" aria-label="Sprache" class="flex flex-wrap gap-0.5">
+      <div role="tablist" :aria-label="t('dua.tabs')" class="flex flex-wrap gap-0.5">
         <button
           v-for="lang in availableLanguages"
           :key="lang.key"
@@ -182,8 +187,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
         </button>
       </div>
       <div class="flex gap-1">
-        <button type="button" class="rounded-md border border-line px-2.5 py-1 text-[13px] font-semibold" aria-label="Schrift kleiner" @click="changeSize(-1)">A−</button>
-        <button type="button" class="rounded-md border border-line px-2.5 py-1 text-[13px] font-semibold" aria-label="Schrift größer" @click="changeSize(1)">A+</button>
+        <button type="button" class="rounded-md border border-line px-2.5 py-1 text-[13px] font-semibold" :aria-label="t('dua.smaller')" dir="ltr" @click="changeSize(-1)">A−</button>
+        <button type="button" class="rounded-md border border-line px-2.5 py-1 text-[13px] font-semibold" :aria-label="t('dua.bigger')" dir="ltr" @click="changeSize(1)">A+</button>
       </div>
     </div>
 
@@ -219,8 +224,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
       <button
         v-show="showScrollButton"
         type="button"
-        aria-label="Nach oben"
-        class="fixed bottom-6 right-6 z-50 rounded-full bg-accent p-3.5 text-on-accent shadow-lg transition-transform hover:-translate-y-0.5"
+        :aria-label="t('dua.toTop')"
+        class="fixed bottom-6 end-6 z-50 rounded-full bg-accent p-3.5 text-on-accent shadow-lg transition-transform hover:-translate-y-0.5"
         @click="scrollToTop"
       >
         <ArrowUp class="h-5 w-5" />

@@ -1,5 +1,6 @@
 <template>
-  <div class="legal">
+  <div class="legal" lang="de" dir="ltr">
+    <p v-if="locale !== 'de'" class="rounded-lg border border-line bg-surf px-3 py-2 text-sm text-mute" :lang="locale" :dir="locale === 'ar' ? 'rtl' : 'ltr'">{{ t('legal.onlyGerman') }}</p>
     <h1>Datenschutzerklärung</h1>
 <h2 id="m716">Präambel</h2>
 <p>Mit der folgenden Datenschutzerklärung möchten wir Sie darüber aufklären, welche Arten Ihrer personenbezogenen Daten (nachfolgend auch kurz als "Daten" bezeichnet) wir zu welchen Zwecken und in welchem Umfang verarbeiten. Die Datenschutzerklärung gilt für alle von uns durchgeführten Verarbeitungen personenbezogener Daten, sowohl im Rahmen der Erbringung unserer Leistungen als auch insbesondere auf unseren Webseiten, in mobilen Applikationen sowie innerhalb externer Onlinepräsenzen, wie z.&nbsp;B. unserer Social-Media-Profile (nachfolgend zusammenfassend bezeichnet als "Onlineangebot").</p>
@@ -33,5 +34,6 @@
 </template>
 
 <script setup>
-useHead({ title: 'Datenschutz' })
+const { t, locale } = useI18n()
+useHead({ title: () => t('footer.privacy') })
 </script>

@@ -22,8 +22,32 @@ export function toHijri(date: Date, offsetDays = 0): HijriDate {
   return { day: get('day'), month, year: get('year'), monthName: hijriMonthNames[month - 1] ?? '' }
 }
 
-export function formatHijri(h: HijriDate): string {
+export const hijriMonthNamesAr = [
+  'محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
+  'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'
+]
+
+/** Name des Hijri-Monats in der gewünschten Sprache */
+export function hijriMonthName(month: number, lang = 'de'): string {
+  return (lang === 'ar' ? hijriMonthNamesAr : hijriMonthNames)[month - 1] ?? ''
+}
+
+export function formatHijri(h: HijriDate, lang = 'de'): string {
+  if (lang === 'ar') return `${h.day} ${hijriMonthName(h.month, 'ar')} ${h.year}`
+  if (lang === 'en') return `${h.day} ${h.monthName} ${h.year}`
   return `${h.day}. ${h.monthName} ${h.year}`
+}
+
+const dateLocales: Record<string, string> = { de: 'de-DE', ar: 'ar-u-nu-latn', en: 'en-GB' }
+
+/** Datum mit Wochentag in der gewünschten Sprache, z. B. „Mi., 24. Dezember“ */
+export function formatDate(d: Date, lang = 'de'): string {
+  return d.toLocaleDateString(dateLocales[lang] ?? 'de-DE', { weekday: 'short', day: 'numeric', month: 'long' })
+}
+
+/** Monat und Jahr in der gewünschten Sprache, z. B. „Dezember 2026“ */
+export function formatMonthYear(d: Date, lang = 'de'): string {
+  return d.toLocaleString(dateLocales[lang] ?? 'de-DE', { month: 'long', year: 'numeric' })
 }
 
 /**
@@ -42,5 +66,5 @@ export function nextGregorianFor(month: number, day: number, from: Date = new Da
 
 /** Datum im deutschen Format, z. B. „Mi., 24. Dezember“ */
 export function formatGerman(d: Date): string {
-  return d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' })
+  return formatDate(d, 'de')
 }

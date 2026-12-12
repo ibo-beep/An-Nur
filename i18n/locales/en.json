@@ -1,0 +1,188 @@
+{
+  "nav": {
+    "duas": "Duas",
+    "calendar": "Calendar",
+    "laylatulqadr": "Laylat al-Qadr",
+    "rajab": "Rajab",
+    "homeAria": "An-Nur, go to the home page",
+    "main": "Main menu",
+    "mainMobile": "Main menu mobile",
+    "language": "Language"
+  },
+  "footer": {
+    "tagline": "Supplications to read and pray along",
+    "legal": "Legal",
+    "imprint": "Imprint",
+    "privacy": "Privacy"
+  },
+  "look": {
+    "group": "Design",
+    "light": "Day",
+    "dark": "Night",
+    "system": "Auto",
+    "lightTitle": "Day design (lapis & gold)",
+    "darkTitle": "Night design (night & light)",
+    "systemTitle": "Same as my device"
+  },
+  "seo": {
+    "siteTitle": "Duas in Arabic, English and transliteration",
+    "ogAlt": "An-Nur: read and pray the duas"
+  },
+  "home": {
+    "seoTitle": "An-Nur – Duas in Arabic, English and transliteration",
+    "seoDescription": "Dua Kumail, Dua Tawassul, Ziyarat Ashura and many more supplications in Arabic, English, German and transliteration. Free and without sign-up.",
+    "ogTitle": "An-Nur – read and pray the duas",
+    "ogDescription": "Duas, ziyarat and surahs in Arabic, English, German and transliteration.",
+    "heading": "Find your dua",
+    "sub": "Supplications, ziyarat and surahs in Arabic, English and transliteration, to read and pray along.",
+    "searchLabel": "Search for a dua",
+    "searchPlaceholder": "Search for a dua, e.g. Kumail",
+    "hits": "{n} results",
+    "popular": "Often read:",
+    "noResults": "No dua found for “{q}”. Try a different spelling, e.g. “Kumayl” instead of “Kumail”.",
+    "allTexts": "All texts",
+    "rajabTitle": "The month of Rajab",
+    "rajabSub": "Daily duas, dhikr and the special days and nights",
+    "rajabCta": "To the a'mal ›"
+  },
+  "groups": {
+    "Duas": "Duas",
+    "Ziyarat": "Ziyarat",
+    "Suren": "Surahs",
+    "Rajab": "Month of Rajab"
+  },
+  "dua": {
+    "backAll": "‹ All texts",
+    "backRajab": "‹ All Rajab a'mal",
+    "draftNote": "The Arabic text is taken from a printed collection. Translation and transliteration are a draft by An-Nur and have not been reviewed yet.",
+    "tabs": "Language",
+    "tabArabic": "عربي",
+    "tabGerman": "Deutsch",
+    "tabEnglish": "English",
+    "tabTranslit": "Transliteration",
+    "smaller": "Smaller text",
+    "bigger": "Larger text",
+    "toTop": "Back to top",
+    "seoTitle": "{name} – Arabic, English & transliteration",
+    "seoDescription": "Read and pray {name} in Arabic with English and German translation and transliteration.",
+    "notFound": "Dua not found"
+  },
+  "error": {
+    "title404": "This page does not exist",
+    "text404": "The address may be misspelled. You can find all duas, ziyarat and surahs on the home page.",
+    "title": "Something went wrong",
+    "text": "Please reload the page or try again later.",
+    "home": "Go to the home page",
+    "pageTitle404": "Page not found",
+    "pageTitle": "Error"
+  },
+  "calendar": {
+    "seoTitle": "Islamic calendar",
+    "heading": "Calendar",
+    "loading": "Loading calendar …",
+    "correction": "Hijri correction",
+    "correctionHint": "If the Hijri day differs according to your moon sighting",
+    "dayBack": "One day back",
+    "dayForward": "One day forward",
+    "today": "Today",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "weekdays": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+    "special": "Special days",
+    "none": "There are no special days this month."
+  },
+  "lq": {
+    "seoTitle": "Laylat al-Qadr – duas for the three nights",
+    "heading": "Laylat al-Qadr",
+    "sub": "The texts for the three Nights of Decree, in the order to read them.",
+    "night": "Night {n}"
+  },
+  "legal": {
+    "onlyGerman": "This legal text is only available in German."
+  },
+  "rajab": {
+    "seoTitle": "The month of Rajab – a'mal, duas and special days",
+    "seoDescription": "All a'mal for the month of Rajab: daily duas, dhikr and istighfar, Laylat al-Raghaib, the Ayyam al-Bid, 15 Rajab and the Day of Mab'ath, with dates for this year.",
+    "ogTitle": "The month of Rajab | An-Nur",
+    "heading": "The month of Rajab",
+    "intro": "Rajab is one of the four sacred months. It is known as the month of Imam Ali (a.s.) and as the preparation for Sha'ban and Ramadan. Here you will find the a'mal for every day and for the special days and nights.",
+    "today": "Today",
+    "todayDate": "{day} Rajab {year}",
+    "nextRajab": "The next Rajab",
+    "nextRajabText": "It is not Rajab right now. The dates below are for the next Rajab.",
+    "next": "Next:",
+    "daily": "Every day in Rajab",
+    "fastingLabel": "Fasting:",
+    "fastingText": "Fasting in Rajab is highly recommended, even on single days. Whoever cannot fast gives a small charity every day, such as a loaf of bread, or says the glorification “Subḥāna l-ilāhi l-jalīl …” 100 times every day.",
+    "ikhlasLabel": "Surah al-Ikhlas:",
+    "ikhlasText": "recite it 10,000 times during the month. If that is not possible, 1,000 times, otherwise 100 times.",
+    "salmanLabel": "Prayer of Salman al-Farsi:",
+    "salmanText": "30 rak'at during the month, ten at the beginning, ten in the middle and ten at the end, two rak'at at a time with one salam. In each rak'a recite al-Fatiha once, al-Ikhlas three times and al-Kafirun three times. After each salam raise your hands and say the narrated words (see Mafatih al-Jinan).",
+    "special": "Special days and nights",
+    "past": "past",
+    "fromEvening": "from the evening of {date}",
+    "range": "from the evening of {a} until {b}",
+    "read": "Read {name}",
+    "source": "Compiled from the booklet “A'mal Shahr Rajab” and Mafatih al-Jinan. The dates are calculated with the Umm al-Qura calendar and may differ by one day depending on the moon sighting.",
+    "stations": {
+      "raghaib": {
+        "title": "Laylat al-Raghaib",
+        "items": [
+          "The night before the first Friday of Rajab.",
+          "Fast on the first Thursday of Rajab.",
+          "Between Maghrib and Isha pray twelve rak'at, two at a time with one salam: in each rak'a al-Fatiha once, al-Qadr three times and al-Ikhlas twelve times.",
+          "Then send salawat on Muhammad and his family 70 times. In prostration say 70 times “Subbūḥun quddūsun rabbu l-malāʾikati wa r-rūḥ”, sitting say 70 times “Rabbi ghfir wa rḥam wa tajāwaz ʿammā taʿlamu innaka anta l-ʿaliyyu l-ʿaẓīm”, then in prostration again 70 times the first phrase.",
+          "Finally, in prostration, bring your own needs before Allah."
+        ]
+      },
+      "bid": {
+        "title": "Ayyam al-Bid (13–15 Rajab)",
+        "items": [
+          "The three bright days and nights in the middle of the month.",
+          "Fast on these three days. This is also required for the A'mal of Umm Dawud on 15 Rajab.",
+          "On the 13th night two rak'at, on the 14th night four rak'at, on the 15th night six rak'at: in each rak'a al-Fatiha, Ya-Sin, al-Mulk and al-Ikhlas."
+        ]
+      },
+      "ali": {
+        "title": "Birthday of Imam Ali (a.s.)",
+        "items": [
+          "On 13 Rajab Imam Ali (a.s.) was born inside the Kaaba.",
+          "A day of joy on which many communities gather."
+        ]
+      },
+      "nisfNight": {
+        "title": "Night before 15 Rajab",
+        "items": [
+          "Ghusl.",
+          "Spend the night in prayer and remembrance of Allah.",
+          "Ziyara of Imam al-Hussain (a.s.)."
+        ]
+      },
+      "nisf": {
+        "title": "15 Rajab",
+        "items": [
+          "Ghusl and ziyara of Imam al-Hussain (a.s.).",
+          "Pray four rak'at and then recite the dua of Imam Ali (a.s.).",
+          "The second ten rak'at of the prayer of Salman al-Farsi.",
+          "A'mal of Umm Dawud: whoever has fasted on the 13th, 14th and 15th performs ghusl on the 15th shortly before noon, prays Dhuhr and Asr, and then, facing the qibla, recites al-Fatiha and al-Ikhlas 100 times each, Ayat al-Kursi 10 times and a series of surahs (whoever cannot do this recites al-Ikhlas 1,000 times). Then follows the long Dua of Umm Dawud. You will find the exact order and the dua in Mafatih al-Jinan."
+        ]
+      },
+      "mabathNight": {
+        "title": "Laylat al-Mab'ath",
+        "items": [
+          "The night before the Prophet (s.) received his mission.",
+          "Twelve rak'at at any time of the night, each with al-Fatiha and another surah, followed by glorifications. You will find the details in Mafatih al-Jinan."
+        ]
+      },
+      "mabath": {
+        "title": "Day of Mab'ath (27 Rajab)",
+        "items": [
+          "Fasting, ghusl, ziyara of the Prophet (s.) and of Imam Ali (a.s.).",
+          "Many salawat on the Prophet and his family.",
+          "Give charity.",
+          "The dua of the day."
+        ]
+      }
+    }
+  }
+}
