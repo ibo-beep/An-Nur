@@ -3,7 +3,7 @@
 // "ar" ist der arabische Name (optional), "alt" sind weitere Schreibweisen für die Suche,
 // "intro" ist eine kurze deutsche Einleitung (für Leser und Suchmaschinen, optional).
 
-export type DuaGroup = 'Duas' | 'Ziyarat' | 'Suren'
+export type DuaGroup = 'Duas' | 'Ziyarat' | 'Suren' | 'Rajab'
 
 export interface DuaEntry {
   id: string
@@ -12,9 +12,11 @@ export interface DuaEntry {
   ar?: string
   alt?: string
   intro?: string
+  /** Übersetzung und Umschrift sind ein ungeprüfter Entwurf: Hinweis auf der Seite anzeigen */
+  draft?: boolean
 }
 
-export const duaGroups: DuaGroup[] = ['Duas', 'Ziyarat', 'Suren']
+export const duaGroups: DuaGroup[] = ['Duas', 'Ziyarat', 'Suren', 'Rajab']
 
 export const duaIndex: DuaEntry[] = [
   {
@@ -105,6 +107,34 @@ export const duaIndex: DuaEntry[] = [
   {
     id: 'qadr', name: 'Sure al-Qadr', group: 'Suren', ar: 'سورة القدر', alt: 'qadr kadr',
     intro: 'Sure al-Qadr (Die Bestimmung) ist die 97. Sure des Korans. Sie handelt von der Nacht der Bestimmung, die besser ist als tausend Monate, und wird in den Nächten von Laylatul Qadr oft gelesen.'
+  },
+  {
+    id: 'rajab_arjuhu', name: 'Tägliches Dua im Rajab: Yā man arjūhu', group: 'Rajab', ar: 'يا من أرجوه لكل خير', alt: 'ya man arjuhu rajab dua taeglich', draft: true,
+    intro: 'Dieses Dua lehrte Imam Jaʿfar as-Sadiq (a.s.) für den Monat Rajab. Man liest es an jedem Tag des Monats, morgens und abends sowie nach den Pflichtgebeten. Der Überlieferung nach hielt der Imam beim Beten seinen Bart mit der linken Hand und bewegte den rechten Zeigefinger. Danach sprach er die letzten vier Zeilen.'
+  },
+  {
+    id: 'rajab_khaba', name: 'Tägliches Dua im Rajab: Khāba l-wāfidūn', group: 'Rajab', ar: 'خاب الوافدون على غيرك', alt: 'khaba al wafidun rajab', draft: true,
+    intro: 'Nach der Überlieferung las Imam Jaʿfar as-Sadiq (a.s.) dieses Dua an jedem Tag des Monats Rajab. Es beschreibt, dass jede Tür außer der Tür Allahs enttäuscht, und bittet um Rechtleitung und Vergebung.'
+  },
+  {
+    id: 'rajab_hawaij', name: 'Tägliches Dua im Rajab: Yā man yamliku ḥawāʾij', group: 'Rajab', ar: 'يا من يملك حوائج السائلين', alt: 'ya man yamliku hawaij rajab', draft: true,
+    intro: 'Imam Zayn al-Abidin (a.s.) sprach dieses Dua zu Beginn des Rajab im Hijr Ismāʿīl an der Kaaba. Es wird an jedem Tag des Monats gelesen.'
+  },
+  {
+    id: 'rajab_dhikr', name: 'Dhikr und Istighfār im Rajab', group: 'Rajab', ar: 'الذكر والاستغفار في رجب', alt: 'istighfar tahlil tasbih rajab', draft: true,
+    intro: 'Empfohlen sind im Monat Rajab:\n1. „Lā ilāha illa llāh“: insgesamt 1000-mal im Monat.\n2. „Astaghfiru llāha dha l-jalāli wa l-ikrām …“: insgesamt 1000-mal im Monat.\n3. „Astaghfiru llāha wa atūbu ilayh“: 70-mal morgens und 70-mal abends, danach die Hände heben und „Allāhumma ghfir lī wa tub ʿalayy“ sprechen.\n4. „Astaghfiru llāha lladhī lā ilāha illā huwa …“: 100-mal, abgeschlossen mit einer Spende.\n5. Die Lobpreisung „Subḥāna l-ilāhi l-jalīl …“: 100-mal täglich, besonders für alle, die nicht fasten oder spenden können.'
+  },
+  {
+    id: 'rajab_nacht', name: 'Gebet jeder Nacht im Rajab', group: 'Rajab', ar: 'صلاة كل ليلة من رجب', alt: 'salat nacht rajab', draft: true,
+    intro: 'In jeder Nacht des Rajab betet man zwei Rakʿa: in jeder Rakʿa einmal al-Fātiḥa, dreimal al-Kāfirūn und einmal al-Ikhlāṣ. Nach dem Salām hebt man die Hände, spricht die folgenden Worte und streicht danach mit den Händen über das Gesicht.'
+  },
+  {
+    id: 'rajab_nisf', name: 'Dua am 15. Rajab', group: 'Rajab', ar: 'دعاء يوم النصف من رجب', alt: 'nisf rajab 15 mitte', draft: true,
+    intro: 'Am 15. Rajab betete Imam Ali (a.s.) vier Rakʿa und sprach danach dieses Dua. Er sagte zu seinem Gefährten ʿAdī: Kein Bedrängter ruft damit Allah an, ohne dass Allah seine Not lindert.'
+  },
+  {
+    id: 'rajab_mabath', name: 'Dua am Tag der Mabʿath (27. Rajab)', group: 'Rajab', ar: 'دعاء يوم المبعث', alt: 'mabath mabas baath 27 rajab', draft: true,
+    intro: 'Am 27. Rajab begann die Sendung des Propheten Muhammad (s.). Zu den Handlungen dieses Tages gehören Fasten, Ghusl, die Ziyara des Propheten und von Imam Ali (a.s.), viele Salawat, eine Spende und dieses Dua.'
   }
 ]
 

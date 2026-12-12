@@ -1,5 +1,7 @@
 <script setup lang="ts">
 const todayHijri = computed(() => formatHijri(toHijri(new Date())))
+// Im Monat Rajab erscheint ein eigener Menüpunkt
+const isRajab = computed(() => toHijri(new Date()).month === 7)
 
 const links = [
   { to: '/', label: 'Duas' },
@@ -47,6 +49,9 @@ useSeoMeta({
             >
               {{ l.label }}
             </NuxtLink>
+            <ClientOnly>
+              <NuxtLink v-if="isRajab" to="/rajab" class="font-semibold text-gold transition-colors hover:text-ink" exact-active-class="!text-ink">Rajab</NuxtLink>
+            </ClientOnly>
           </nav>
           <ClientOnly>
             <span class="hidden lg:inline border-l border-line pl-5 text-xs text-mute">{{ todayHijri }}</span>
@@ -66,6 +71,9 @@ useSeoMeta({
         >
           {{ l.label }}
         </NuxtLink>
+        <ClientOnly>
+          <NuxtLink v-if="isRajab" to="/rajab" class="whitespace-nowrap font-semibold text-gold" exact-active-class="!text-ink">Rajab</NuxtLink>
+        </ClientOnly>
       </nav>
     </header>
 

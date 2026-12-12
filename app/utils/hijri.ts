@@ -25,3 +25,22 @@ export function toHijri(date: Date, offsetDays = 0): HijriDate {
 export function formatHijri(h: HijriDate): string {
   return `${h.day}. ${h.monthName} ${h.year}`
 }
+
+/**
+ * Sucht das nächste gregorianische Datum (ab `from`, höchstens ein Jahr voraus),
+ * das auf den Hijri-Tag `day` im Monat `month` fällt.
+ */
+export function nextGregorianFor(month: number, day: number, from: Date = new Date(), offsetDays = 0): Date | null {
+  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate(), 12)
+  for (let i = 0; i < 390; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i, 12)
+    const h = toHijri(d, offsetDays)
+    if (h.month === month && h.day === day) return d
+  }
+  return null
+}
+
+/** Datum im deutschen Format, z. B. „Mi., 24. Dezember“ */
+export function formatGerman(d: Date): string {
+  return d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' })
+}
