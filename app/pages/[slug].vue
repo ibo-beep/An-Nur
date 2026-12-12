@@ -32,6 +32,14 @@ const allDuas: Record<string, any> = {
   'abal_fadl': { name: 'Ziyarat Abu al Fadl al Abbas', data: abal_fadlContent },
   'munajat_taibeen': { name: 'Munajat al-Taibeen', data: munajatContent },
   'ziyarat_ameenallah': { name: 'Ziyarat Ameenallah', data: ziyarat_ameenallahContent },
+  // Monat Rajab
+  'rajab_arjuhu': { name: 'Tägliches Dua im Rajab: Yā man arjūhu', data: rajab_arjuhuContent },
+  'rajab_khaba': { name: 'Tägliches Dua im Rajab: Khāba l-wāfidūn', data: rajab_khabaContent },
+  'rajab_hawaij': { name: 'Tägliches Dua im Rajab: Yā man yamliku ḥawāʾij', data: rajab_hawaijContent },
+  'rajab_dhikr': { name: 'Dhikr und Istighfār im Rajab', data: rajab_dhikrContent },
+  'rajab_nacht': { name: 'Gebet jeder Nacht im Rajab', data: rajab_nachtContent },
+  'rajab_nisf': { name: 'Dua am 15. Rajab', data: rajab_nisfContent },
+  'rajab_mabath': { name: 'Dua am Tag der Mabʿath', data: rajab_mabathContent },
 }
 
 const slug = computed(() => String(route.params.slug))
@@ -74,7 +82,6 @@ const languages: { key: Lang; label: string }[] = [
   { key: 'Transliteration', label: 'Umschrift' }
 ]
 const activeLang = ref<Lang>('العربية')
-const isArabic = computed(() => activeLang.value === 'العربية')
 
 // Alle Sprachen werden gleich im HTML ausgeliefert (inaktive nur versteckt),
 // damit Suchmaschinen auch Deutsch, Englisch und die Umschrift finden.
@@ -86,6 +93,18 @@ const linesByLang = computed<Record<Lang, string[]>>(() => {
   }
   return out
 })
+
+// Nur Sprachen mit Text bekommen einen Tab (z. B. Texte, die es nur auf Arabisch gibt)
+const availableLanguages = computed(() => languages.filter(l => linesByLang.value[l.key].length > 0))
+watchEffect(() => {
+  const keys = availableLanguages.value.map(l => l.key)
+  if (keys.length && !keys.includes(activeLang.value)) activeLang.value = keys[0]!
+})
+
+// Rajab-Texte führen zurück zur Rajab-Übersicht
+const backLink = computed(() => (entry.value?.group === 'Rajab'
+  ? { to: '/rajab', label: '‹ Alle Rajab-Amal' }
+  : { to: '/', label: '‹ Alle Texte' }))
 
 // Schriftgröße (Stufe 0 = Standard)
 const sizeStep = ref(0)
@@ -134,17 +153,20 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 <template>
   <article class="mx-auto flex max-w-3xl flex-col gap-3 px-4 pt-8 pb-16">
-    <NuxtLink to="/" class="self-start text-sm font-semibold text-link hover:underline">‹ Alle Texte</NuxtLink>
+    <NuxtLink :to="backLink.to" class="self-start text-sm font-semibold text-link hover:underline">{{ backLink.label }}</NuxtLink>
     <span class="text-xs font-semibold uppercase tracking-wider text-mute">{{ groupLabel }}</span>
     <span v-if="entry?.ar" class="font-arabic text-[26px] text-gold" lang="ar" dir="rtl">{{ entry.ar }}</span>
     <h1 class="font-head text-3xl leading-tight md:text-4xl">{{ title }}</h1>
-    <p v-if="entry?.intro" class="max-w-[65ch] text-[15px] leading-relaxed text-mute">{{ entry.intro }}</p>
+    <p v-if="entry?.intro" class="max-w-[65ch] whitespace-pre-line text-[15px] leading-relaxed text-mute">{{ entry.intro }}</p>
+    <p v-if="entry?.draft" class="max-w-[65ch] rounded-lg border border-line bg-surf px-3 py-2 text-[13px] leading-snug text-mute">
+      Den arabischen Text haben wir aus einer gedruckten Sammlung übernommen. Übersetzung und Umschrift sind ein Entwurf von An-Nur und werden noch geprüft.
+    </p>
 
     <!-- Werkzeugleiste bleibt beim Scrollen oben -->
     <div class="sticky top-[60px] md:top-[62px] z-30 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line bg-surf p-1.5">
       <div role="tablist" aria-label="Sprache" class="flex flex-wrap gap-0.5">
         <button
-          v-for="lang in languages"
+          v-for="lang in availableLanguages"
           :key="lang.key"
           type="button"
           role="tab"
@@ -166,7 +188,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
     </div>
 
     <div
-      v-for="lang in languages"
+      v-for="lang in availableLanguages"
       v-show="activeLang === lang.key"
       :key="lang.key"
       role="tabpanel"
@@ -174,9 +196,6 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
       :lang="htmlLang(lang.key)"
       class="mt-2 flex flex-col"
     >
-      <p v-if="linesByLang[lang.key].length === 0" class="py-10 text-center text-mute">
-        Für diesen Text gibt es diese Sprache noch nicht.
-      </p>
       <p
         v-for="(line, index) in linesByLang[lang.key]"
         :key="lang.key + index"

@@ -7,6 +7,7 @@ export default defineEventHandler((event) => {
   const pages = [
     { path: '/', priority: '1.0' },
     { path: '/laylatulqadr', priority: '0.8' },
+    { path: '/rajab', priority: '0.8' },
     { path: '/calendar', priority: '0.6' },
     ...duaIndex.map(d => ({ path: `/${encodeURIComponent(d.id)}`, priority: '0.9' }))
   ]

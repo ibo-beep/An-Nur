@@ -38,9 +38,14 @@ const groups = computed(() =>
     .filter(g => g.items.length > 0)
 )
 
-// Duas links, Ziyarat und Suren rechts
-const leftGroups = computed(() => groups.value.filter(g => g.name === 'Duas'))
-const rightGroups = computed(() => groups.value.filter(g => g.name !== 'Duas'))
+// Links Duas und Suren, rechts Ziyarat und die Rajab-Texte
+const leftGroups = computed(() => groups.value.filter(g => g.name === 'Duas' || g.name === 'Suren'))
+const rightGroups = computed(() => groups.value.filter(g => g.name === 'Ziyarat' || g.name === 'Rajab'))
+const groupTitle = (g: string) => (g === 'Rajab' ? 'Monat Rajab' : g)
+
+// Hinweis-Karte im Monat Rajab (nur im Browser berechnet)
+const hijriToday = computed(() => toHijri(new Date()))
+const isRajab = computed(() => hijriToday.value.month === 7)
 
 const popular = popularDuaIds
   .map(id => duaIndex.find(d => d.id === id))
@@ -96,6 +101,26 @@ const openFirstHit = () => {
       </div>
     </section>
 
+    <!-- Erscheint nur im Monat Rajab -->
+    <ClientOnly>
+      <section v-if="isRajab" class="px-4 pb-10">
+        <NuxtLink
+          to="/rajab"
+          class="mx-auto flex max-w-[640px] items-center gap-4 rounded-xl border border-gold/60 bg-surf p-4 transition-colors hover:border-gold"
+        >
+          <span class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-gold-soft text-ink">
+            <span class="font-head text-2xl leading-none">{{ hijriToday.day }}</span>
+            <span class="text-[11px] font-semibold">Rajab</span>
+          </span>
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="font-semibold">Der Monat Rajab</span>
+            <span class="text-sm text-mute">Tägliche Duas, Dhikr und die besonderen Tage und Nächte</span>
+          </span>
+          <span class="hidden text-sm font-semibold text-link sm:inline dark:text-gold">Zu den Amal ›</span>
+        </NuxtLink>
+      </section>
+    </ClientOnly>
+
     <!-- Inhaltsverzeichnis wie in einem Gebetbuch -->
     <section class="px-4 pb-16" aria-label="Alle Texte">
       <div v-if="hits.length === 0" class="mx-auto max-w-6xl py-6 text-mute">
@@ -106,7 +131,7 @@ const openFirstHit = () => {
         <div v-for="(col, ci) in [leftGroups, rightGroups]" :key="ci" class="flex flex-col gap-8">
           <div v-for="g in col" :key="g.name">
             <h2 class="mb-1.5 flex items-center gap-2 font-head text-xl">
-              <Khatam class="h-3.5 w-3.5 text-gold" />{{ g.name }}
+              <Khatam class="h-3.5 w-3.5 text-gold" />{{ groupTitle(g.name) }}
             </h2>
             <NuxtLink
               v-for="d in g.items"
